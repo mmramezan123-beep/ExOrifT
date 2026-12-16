@@ -1,0 +1,104 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Bricolage Grotesque", "Vazirmatn", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Vazirmatn", system-ui, sans-serif;
+  --font-fa: "Vazirmatn", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Logo-derived Matte Charcoal & Cyan-Cobalt-Violet Spectrum */
+  --color-obsidian: #11141A;
+  --color-surface: #171B24;
+  --color-surface-raised: #1E2432;
+  --color-hairline: #293244;
+  --color-brand-cyan: #46D3F6;
+  --color-brand-cobalt: #6E8EF8;
+  --color-brand-violet: #8B5CF6;
+  --color-ink-primary: #EDF1FA;
+  --color-ink-secondary: #A1ACC4;
+  --color-ink-muted: #6E7B96;
+}
+
+@layer base {
+  html {
+    background-color: #11141A;
+    color: #EDF1FA;
+    scroll-behavior: smooth;
+  }
+
+  html[dir="rtl"] body {
+    font-family: var(--font-fa);
+    letter-spacing: 0;
+  }
+
+  html[dir="ltr"] body {
+    font-family: var(--font-sans);
+    letter-spacing: 0.005em;
+  }
+
+  h1, h2, h3, .font-display {
+    text-wrap: balance;
+  }
+
+  html[dir="ltr"] h1,
+  html[dir="ltr"] h2,
+  html[dir="ltr"] .font-display {
+    font-family: var(--font-display);
+  }
+
+  html[dir="rtl"] h1,
+  html[dir="rtl"] h2,
+  html[dir="rtl"] .font-display {
+    font-family: var(--font-fa);
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Signature logo gradient: Cyan -> Periwinkle Cobalt -> Royal Violet */
+.brand-gradient-bg {
+  background-image: linear-gradient(120deg, #46D3F6 0%, #6E8EF8 52%, #8B5CF6 100%);
+}
+
+.brand-gradient-bg:hover {
+  background-image: linear-gradient(120deg, #6CE0FB 0%, #839FFA 52%, #9D74F8 100%);
+}
+
+.brand-gradient-line {
+  background-image: linear-gradient(90deg, #46D3F6 0%, #6E8EF8 50%, #8B5CF6 100%);
+}
+
+/* Subtle dark scrollbar harmonized with logo charcoal-indigo */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #11141A;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #293244;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3E4D6B;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

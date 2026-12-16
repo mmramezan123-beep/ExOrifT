@@ -1,0 +1,8 @@
+{
+  "name": "CineMCP Atlas",
+  "description": "Bilingual research dossier and zero-omission AI-ready English Markdown (.md) compiler for GitHub filmmaking MCP servers, screenwriting systems, visual pre-production tools, and Reddit professional workflows.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
