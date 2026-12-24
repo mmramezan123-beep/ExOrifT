@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Download, FileCode2, Layers, Terminal } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Download, FileCode2, FolderCode, Layers, Terminal } from 'lucide-react';
 import { useState } from 'react';
 import { STAGE_LABELS, UI_COPY } from '../data/i18n';
 import { MCP_SERVERS } from '../data/mcpServers';
@@ -16,6 +16,8 @@ interface OverviewViewProps {
   onNavigate: (view: ActiveView) => void;
   onOpenStageInRegistry: (stage: PipelineStage) => void;
   onQuickDownloadMasterMd: () => void;
+  onQuickDownloadProjectHandoff: () => void;
+  exportingProjectHandoff: boolean;
   onNotify: (msg: string) => void;
 }
 
@@ -54,6 +56,8 @@ export function OverviewView({
   onNavigate,
   onOpenStageInRegistry,
   onQuickDownloadMasterMd,
+  onQuickDownloadProjectHandoff,
+  exportingProjectHandoff,
   onNotify
 }: OverviewViewProps) {
   const copy = UI_COPY[locale];
@@ -70,7 +74,7 @@ export function OverviewView({
   const handleDownloadHdLogo = () => {
     const anchor = document.createElement('a');
     anchor.href = BRAND_LOGO_HD_PATH;
-    anchor.download = 'cinemcp-atlas-logo-hd.jpg';
+    anchor.download = 'exorift-logo-hd.jpg';
     document.body.appendChild(anchor);
     anchor.click();
     document.body.removeChild(anchor);
@@ -138,10 +142,28 @@ export function OverviewView({
             <button
               type="button"
               onClick={onQuickDownloadMasterMd}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md text-[#A1ACC4] hover:text-[#46D3F6] text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-2 px-3 py-2.5 rounded-md text-[#A1ACC4] hover:text-[#46D3F6] text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Download className="w-4 h-4 shrink-0" />
               <span>{copy.downloadMarkdown}</span>
+            </button>
+
+            <button
+              type="button"
+              disabled={exportingProjectHandoff}
+              onClick={onQuickDownloadProjectHandoff}
+              className="inline-flex items-center gap-2 px-3 py-2.5 rounded-md text-[#7CE0FA] hover:text-[#EDF1FA] disabled:opacity-50 text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:cursor-wait"
+            >
+              <FolderCode className="w-4 h-4 shrink-0" />
+              <span>
+                {exportingProjectHandoff
+                  ? locale === 'fa'
+                    ? 'در حال آماده‌سازی...'
+                    : 'Preparing...'
+                  : locale === 'fa'
+                    ? 'دانلود پروژه کامل (.md)'
+                    : 'Export Full Project .md'}
+              </span>
             </button>
           </div>
         </div>
@@ -159,7 +181,7 @@ export function OverviewView({
           ) : (
             <div className="w-full h-full flex flex-col items-center justify-center p-8 bg-gradient-to-br from-[#1B2130] to-[#11141A] text-center gap-3">
               <Layers className="w-10 h-10 text-[#46D3F6]/70" />
-              <p className="text-sm text-[#A1ACC4]">CineMCP Production Blueprint</p>
+              <p className="text-sm text-[#A1ACC4]">ExOrifT Production Blueprint</p>
             </div>
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-[#11141A]/92 via-[#11141A]/35 to-transparent pointer-events-none" />

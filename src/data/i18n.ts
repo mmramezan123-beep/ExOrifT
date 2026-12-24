@@ -159,7 +159,7 @@ export const UI_COPY: Record<
   }
 > = {
   fa: {
-    brand: 'CineMCP Atlas',
+    brand: 'ExOrifT',
     exportCta: 'دانلود فایل AI .md',
     heroTitle: 'مرجع جامع MCPها و ابزارهای فیلم‌نامه‌نویسی و طراحی فیلم با هوش مصنوعی',
     heroSubtitle:
@@ -238,7 +238,7 @@ export const UI_COPY: Record<
     viewAllMcps: 'مشاهده همه MCPها'
   },
   en: {
-    brand: 'CineMCP Atlas',
+    brand: 'ExOrifT',
     exportCta: 'Export AI .md',
     heroTitle: 'Verified GitHub MCP & AI Filmmaking Research Dossier',
     heroSubtitle:

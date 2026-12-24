@@ -166,7 +166,7 @@ export function compileAiReadyMarkdown(
 
   if (sections.frontmatter) {
     blocks.push(`---
-title: "AI Screenwriting, Film Design & Filmmaking MCP Technical Dossier"
+title: "ExOrifT — AI Screenwriting, Film Design & Filmmaking MCP Technical Dossier"
 document_type: "AI-Ready Reference Knowledge Base"
 language: "en-US"
 zero_omission_mode: ${isZeroOmission}
@@ -184,7 +184,7 @@ verified_sources:
 ---`);
   }
 
-  blocks.push(`# AI Screenwriting, Visual Film Design & MCP Production Architecture — Master Technical Dossier
+  blocks.push(`# ExOrifT — AI Screenwriting, Visual Film Design & MCP Production Architecture Master Technical Dossier
 
 > **Purpose**: This document is a verified, zero-omission technical knowledge base synthesizing active **GitHub Model Context Protocol (MCP) servers**, **professional AI screenwriting & film pre-production tools**, and **field-tested consensus from Reddit filmmaking and AI engineering communities**. It is structured specifically for ingestion by LLMs and autonomous coding/creative agents.`);
 

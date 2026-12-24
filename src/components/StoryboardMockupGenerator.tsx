@@ -31,7 +31,8 @@ interface StoryboardMockupGeneratorProps {
   onNotify: (msg: string) => void;
 }
 
-const STORAGE_KEY = 'cinemcp_storyboard_studio_v1';
+const STORAGE_KEY = 'exorift_storyboard_studio_v1';
+const LEGACY_STORAGE_KEY = 'cinemcp_storyboard_studio_v1';
 
 const SCENE_PRESETS: Record<
   string,
@@ -274,7 +275,7 @@ const SCENE_PRESETS: Record<
 
 function createInitialState(): StoryboardProjectState {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(LEGACY_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as StoryboardProjectState;
       if (parsed && Array.isArray(parsed.shots) && parsed.shots.length > 0) {

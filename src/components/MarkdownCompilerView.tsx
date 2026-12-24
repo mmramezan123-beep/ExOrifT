@@ -1,4 +1,5 @@
-import { Check, Copy, Download, Eye, FileCode2 } from 'lucide-react';
+import { Check, Copy, Download, Eye, FileCode2, FolderCode } from 'lucide-react';
+import { motion } from 'motion/react';
 import { Fragment, ReactNode, useMemo, useState } from 'react';
 import {
   COMPILER_PRESET_LABELS,
@@ -18,6 +19,9 @@ import {
   computeMarkdownMetrics,
   downloadTextFile
 } from '../utils/markdownCompiler';
+import { safeCopyToClipboard } from '../utils/projectHandoffCompiler';
+import { SubTabTransition } from './BrandMotion';
+import { ProjectHandoffPanel } from './ProjectHandoffPanel';
 
 interface MarkdownCompilerViewProps {
   locale: Locale;
@@ -102,12 +106,15 @@ function SafeMarkdownPreview({ markdown }: { markdown: string }) {
         continue;
       }
 
-      // Fenced code block
-      if (line.trim().startsWith('```')) {
-        const lang = line.trim().slice(3).trim();
+      // Fenced code block (supports dynamic 3+ backtick lengths for nested markdown)
+      const fenceMatch = line.trim().match(/^(`{3,})(.*)$/);
+      if (fenceMatch) {
+        const fenceStr = fenceMatch[1];
+        const lang = fenceMatch[2].trim();
+        const closePattern = new RegExp(`^\\s*${fenceStr}\\s*$`);
         const codeLines: string[] = [];
         i++;
-        while (i < lines.length && !lines[i].trim().startsWith('```')) {
+        while (i < lines.length && !closePattern.test(lines[i])) {
           codeLines.push(lines[i]);
           i++;
         }
@@ -296,6 +303,7 @@ export function MarkdownCompilerView({
   onNotify
 }: MarkdownCompilerViewProps) {
   const copy = UI_COPY[locale];
+  const [compilerMode, setCompilerMode] = useState<'dossier' | 'handoff'>('dossier');
   const [viewMode, setViewMode] = useState<'raw' | 'preview'>('raw');
 
   const compiledMd = useMemo(
@@ -347,19 +355,91 @@ export function MarkdownCompilerView({
   };
 
   const handleCopy = async () => {
-    await navigator.clipboard.writeText(compiledMd);
-    onNotify(copy.copiedToast);
+    const ok = await safeCopyToClipboard(compiledMd);
+    onNotify(
+      ok
+        ? copy.copiedToast
+        : locale === 'fa'
+          ? 'کپی خودکار مسدود شد؛ از دکمه دانلود استفاده کنید'
+          : 'Clipboard blocked; please use the Download button'
+    );
   };
 
   const handleDownload = () => {
     const suffix =
       options.preset === 'full_zero_omission' ? 'master-dossier' : options.preset.replace(/_/g, '-');
-    downloadTextFile(`cinemcp-ai-filmmaking-${suffix}.md`, compiledMd);
+    downloadTextFile(`exorift-ai-filmmaking-${suffix}.md`, compiledMd);
     onNotify(copy.downloadedToast);
   };
 
   return (
     <div className="space-y-6">
+      {/* Studio Mode Switcher */}
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#293244] pb-4">
+        <div
+          role="tablist"
+          aria-label={locale === 'fa' ? 'حالت کامپایلر' : 'Compiler mode'}
+          className="inline-flex items-center gap-1 p-1 bg-[#171B24] border border-[#293244] rounded-lg"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={compilerMode === 'dossier'}
+            onClick={() => setCompilerMode('dossier')}
+            className={`relative inline-flex items-center gap-2 px-4 py-2 rounded-md text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              compilerMode === 'dossier' ? 'text-[#0B0E14]' : 'text-[#A1ACC4] hover:text-[#EDF1FA]'
+            }`}
+          >
+            {compilerMode === 'dossier' && (
+              <motion.span
+                layoutId="compiler-mode-pill"
+                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                className="absolute inset-0 rounded-md brand-gradient-bg"
+              />
+            )}
+            <FileCode2 className="relative z-10 w-4 h-4 shrink-0" />
+            <span className="relative z-10">
+              {locale === 'fa' ? 'مستند تحقیقاتی MCP' : 'MCP Research Dossier'}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={compilerMode === 'handoff'}
+            onClick={() => setCompilerMode('handoff')}
+            className={`relative inline-flex items-center gap-2 px-4 py-2 rounded-md text-xs sm:text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              compilerMode === 'handoff' ? 'text-[#0B0E14]' : 'text-[#A1ACC4] hover:text-[#EDF1FA]'
+            }`}
+          >
+            {compilerMode === 'handoff' && (
+              <motion.span
+                layoutId="compiler-mode-pill"
+                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                className="absolute inset-0 rounded-md brand-gradient-bg"
+              />
+            )}
+            <FolderCode className="relative z-10 w-4 h-4 shrink-0" />
+            <span className="relative z-10">
+              {locale === 'fa' ? 'تحویل کامل پروژه ExOrifT' : 'Full Project Handoff'}
+            </span>
+          </button>
+        </div>
+
+        <span className="text-xs text-[#7F8BA3] font-mono">
+          {compilerMode === 'handoff' ? 'exorift-full-project-handoff.md' : 'exorift-ai-filmmaking-master-dossier.md'}
+        </span>
+      </div>
+
+      <SubTabTransition tabKey={compilerMode}>
+        {compilerMode === 'handoff' ? (
+          <ProjectHandoffPanel
+            locale={locale}
+            onNotify={onNotify}
+            renderPreview={(md) => <SafeMarkdownPreview markdown={md} />}
+          />
+        ) : (
+          <div className="space-y-6">
       {/* Compiler Header */}
       <section className="bg-[#171B24] border border-[#293244] rounded-lg p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
         <div className="space-y-2 max-w-3xl">
@@ -605,6 +685,9 @@ export function MarkdownCompilerView({
           )}
         </div>
       </div>
+          </div>
+        )}
+      </SubTabTransition>
     </div>
   );
 }

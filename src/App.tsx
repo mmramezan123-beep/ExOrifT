@@ -18,16 +18,25 @@ import {
   compileAiReadyMarkdown,
   downloadTextFile
 } from './utils/markdownCompiler';
+import {
+  DEFAULT_HANDOFF_OPTIONS,
+  HANDOFF_FILENAME,
+  compileProjectHandoffMarkdown,
+  loadProjectSnapshot
+} from './utils/projectHandoffCompiler';
 
-const STORAGE_LOCALE_KEY = 'cinemcp_locale_v1';
-const STORAGE_STACK_KEY = 'cinemcp_selected_stack_v1';
-const STORAGE_COMPILER_KEY = 'cinemcp_compiler_opts_v1';
+const STORAGE_LOCALE_KEY = 'exorift_locale_v1';
+const STORAGE_STACK_KEY = 'exorift_selected_stack_v1';
+const STORAGE_COMPILER_KEY = 'exorift_compiler_opts_v1';
+const LEGACY_LOCALE_KEY = 'cinemcp_locale_v1';
+const LEGACY_STACK_KEY = 'cinemcp_selected_stack_v1';
+const LEGACY_COMPILER_KEY = 'cinemcp_compiler_opts_v1';
 
 const NAV_ORDER: ActiveView[] = ['overview', 'mcps', 'tools', 'builder', 'compiler'];
 
 function loadStoredLocale(): Locale {
   try {
-    const saved = localStorage.getItem(STORAGE_LOCALE_KEY);
+    const saved = localStorage.getItem(STORAGE_LOCALE_KEY) ?? localStorage.getItem(LEGACY_LOCALE_KEY);
     if (saved === 'en' || saved === 'fa') return saved;
   } catch {
     // ignore storage errors
@@ -37,7 +46,7 @@ function loadStoredLocale(): Locale {
 
 function loadStoredStack(): string[] {
   try {
-    const raw = localStorage.getItem(STORAGE_STACK_KEY);
+    const raw = localStorage.getItem(STORAGE_STACK_KEY) ?? localStorage.getItem(LEGACY_STACK_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) return parsed.filter((x) => typeof x === 'string');
@@ -50,7 +59,7 @@ function loadStoredStack(): string[] {
 
 function loadStoredCompilerOptions(): CompilerOptions {
   try {
-    const raw = localStorage.getItem(STORAGE_COMPILER_KEY);
+    const raw = localStorage.getItem(STORAGE_COMPILER_KEY) ?? localStorage.getItem(LEGACY_COMPILER_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed && parsed.sections) {
@@ -78,6 +87,7 @@ export default function App() {
   const [selectedMcpIds, setSelectedMcpIds] = useState<string[]>(loadStoredStack);
   const [compilerOptions, setCompilerOptions] = useState<CompilerOptions>(loadStoredCompilerOptions);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [exportingProjectHandoff, setExportingProjectHandoff] = useState(false);
 
   const copy = UI_COPY[locale];
 
@@ -126,8 +136,31 @@ export default function App() {
 
   const handleQuickDownloadMasterMd = () => {
     const md = compileAiReadyMarkdown(DEFAULT_COMPILER_OPTIONS, selectedMcpIds);
-    downloadTextFile('cinemcp-ai-filmmaking-master-dossier.md', md);
+    downloadTextFile('exorift-ai-filmmaking-master-dossier.md', md);
     showToast(copy.downloadedToast);
+  };
+
+  const handleQuickDownloadProjectHandoff = async () => {
+    if (exportingProjectHandoff) return;
+    setExportingProjectHandoff(true);
+    try {
+      const snapshot = await loadProjectSnapshot();
+      const { markdown } = compileProjectHandoffMarkdown(snapshot, DEFAULT_HANDOFF_OPTIONS);
+      downloadTextFile(HANDOFF_FILENAME, markdown);
+      showToast(
+        locale === 'fa'
+          ? 'فایل تحویل کامل پروژه ExOrifT دانلود شد'
+          : 'ExOrifT full project handoff downloaded'
+      );
+    } catch {
+      showToast(
+        locale === 'fa'
+          ? 'خطا در ساخت فایل تحویل پروژه؛ دوباره تلاش کنید'
+          : 'Failed to generate project handoff; please retry'
+      );
+    } finally {
+      setExportingProjectHandoff(false);
+    }
   };
 
   const handleNavigate = (nextView: ActiveView) => {
@@ -311,6 +344,8 @@ export default function App() {
               onNavigate={handleNavigate}
               onOpenStageInRegistry={handleOpenStageInRegistry}
               onQuickDownloadMasterMd={handleQuickDownloadMasterMd}
+              onQuickDownloadProjectHandoff={handleQuickDownloadProjectHandoff}
+              exportingProjectHandoff={exportingProjectHandoff}
               onNotify={showToast}
             />
           )}
@@ -360,15 +395,32 @@ export default function App() {
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#6E7B96]">
           <div className="inline-flex items-center gap-2.5">
             <BrandLogoMark size="sm" className="w-6 h-6 rounded" />
-            <p>CineMCP Atlas · Verified GitHub MCPs &amp; Reddit Filmmaker Intelligence</p>
+            <p>ExOrifT · Verified GitHub MCPs &amp; Reddit Filmmaker Intelligence</p>
           </div>
-          <button
-            type="button"
-            onClick={handleQuickDownloadMasterMd}
-            className="text-[#96A2BC] hover:text-[#46D3F6] transition-colors cursor-pointer whitespace-nowrap shrink-0"
-          >
-            {copy.downloadMarkdown} (cinemcp-ai-filmmaking-master-dossier.md)
-          </button>
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+            <button
+              type="button"
+              onClick={handleQuickDownloadMasterMd}
+              className="text-[#96A2BC] hover:text-[#46D3F6] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            >
+              {copy.downloadMarkdown}
+            </button>
+            <span aria-hidden="true" className="text-[#334057]">·</span>
+            <button
+              type="button"
+              disabled={exportingProjectHandoff}
+              onClick={handleQuickDownloadProjectHandoff}
+              className="text-[#7CE0FA] hover:text-[#EDF1FA] disabled:opacity-50 transition-colors cursor-pointer whitespace-nowrap shrink-0 disabled:cursor-wait"
+            >
+              {exportingProjectHandoff
+                ? locale === 'fa'
+                  ? 'در حال ساخت فایل پروژه...'
+                  : 'Preparing project bundle...'
+                : locale === 'fa'
+                  ? `دانلود کل پروژه (${HANDOFF_FILENAME})`
+                  : `Download Full Project (${HANDOFF_FILENAME})`}
+            </button>
+          </div>
         </div>
       </footer>
 

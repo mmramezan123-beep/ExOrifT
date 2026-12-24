@@ -50,7 +50,7 @@ export function BrandLogoMark({
     >
       <img
         src={BRAND_LOGO_HD_PATH}
-        alt="CineMCP Atlas Logo"
+        alt="ExOrifT Logo"
         referrerPolicy="no-referrer"
         onError={() => setImgFailed(true)}
         className="w-full h-full object-cover scale-110"

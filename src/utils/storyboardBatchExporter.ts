@@ -397,7 +397,7 @@ export function generateBatchExportContent(
 
   if (settings.format === 'unified-json') {
     const unified = {
-      schema: 'cinemcp.storyboard.batch.v1',
+      schema: 'exorift.storyboard.batch.v1',
       scene_heading: project.sceneHeading,
       aspect_ratio: project.aspectRatio,
       flux_resolution: resolution,
@@ -432,7 +432,7 @@ export function generateBatchExportContent(
 
     return {
       content: JSON.stringify(unified, null, 2),
-      filename: 'cinemcp-comfyui-midjourney-batch.json',
+      filename: 'exorift-comfyui-midjourney-batch.json',
       mimeType: 'application/json;charset=utf-8',
       languageLabel: 'JSON (ComfyUI + Midjourney Unified)'
     };
@@ -482,7 +482,7 @@ export function generateBatchExportContent(
   // Markdown AI-Ready Batch Snippet
   const mdBlocks: string[] = [
     `---
-title: "ComfyUI & Midjourney Batch Storyboard Prompt Pack"
+title: "ExOrifT — ComfyUI & Midjourney Batch Storyboard Prompt Pack"
 scene: "${project.sceneHeading}"
 aspect_ratio: "${project.aspectRatio}"
 flux_resolution: "${resolution.width}x${resolution.height}"
@@ -490,7 +490,7 @@ midjourney_version: "${settings.mjVersion}"
 total_shots: ${project.shots.length}
 total_runtime_sec: ${totalRuntime.toFixed(1)}
 ---`,
-    `# Batch Storyboard Prompt Pack — ComfyUI (Flux/LoRA) & Midjourney (${settings.mjVersion.toUpperCase()})`,
+    `# ExOrifT — Batch Storyboard Prompt Pack: ComfyUI (Flux/LoRA) & Midjourney (${settings.mjVersion.toUpperCase()})`,
     `> **Continuity Locks**: Character Anchor: \`${project.characterAnchor}\` | LookDev: \`${project.lookDevStyle}\` | Seed Policy: \`${settings.seedMode} (${settings.baseSeed})\``,
     `## 1. Shot Coverage Matrix
 
@@ -555,7 +555,7 @@ for item in batch["queue_payloads"]:
 
   return {
     content: mdBlocks.join('\n\n') + '\n',
-    filename: 'cinemcp-comfyui-midjourney-batch-dossier.md',
+    filename: 'exorift-comfyui-midjourney-batch-dossier.md',
     mimeType: 'text/markdown;charset=utf-8',
     languageLabel: 'Markdown (ComfyUI + Midjourney + Python)'
   };
